@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#101a1c" />
+    <title>Demak Cultural Adventure 3D</title>
+    <link rel="stylesheet" href="style.css?v=3d9" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <main class="game-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">GAME EDUKASI BUDAYA • 3D</p>
+          <h1>Demak Cultural Adventure</h1>
+          <p class="subtitle">
+            Petualangan Menjelajahi Sejarah, Tradisi, dan Warisan Budaya
+            Kabupaten Demak
+          </p>
+        </div>
+        <div class="top-actions">
+          <span id="hud-zone" class="pill">Zona 1/7</span>
+          <span id="hud-star" class="pill">Bintang: 0/28</span>
+          <span id="hud-xp" class="pill">XP: 0</span>
+          <button id="btn-encyclopedia" type="button">Ensiklopedia</button>
+          <button id="btn-pause" type="button">Jeda</button>
+          <button id="btn-restart" type="button">Ulangi</button>
+        </div>
+      </header>
+
+      <section class="game-frame" aria-label="Area permainan 3D">
+        <div id="game"></div>
+
+        <div id="ingame-hud" class="ingame-hud hidden">
+          <div id="zone-label" class="hud-box"></div>
+          <div id="mission-label" class="hud-box mission"></div>
+          <div id="star-progress" class="hud-box star-progress"></div>
+          <div id="timer-box" class="hud-box timer-box hidden">⏱ 01:00</div>
+          <div id="hint" class="hud-hint hidden">
+            Tekan E / tombol aksi untuk berbicara
+          </div>
+        </div>
+
+        <div id="screen-menu" class="overlay">
+          <div class="menu-card">
+            <h2>DEMAK CULTURAL ADVENTURE 3D</h2>
+            <p class="menu-sub">
+              Kumpulkan bintang warisan budaya di setiap zona (Zona 1 = 1
+              bintang, Zona 2 = 2 bintang, … Zona 7 = 7 bintang) dan raih gelar
+              <b>Penjaga Warisan Budaya Demak</b>.
+            </p>
+            <div class="menu-buttons">
+              <button id="btn-new-game" type="button">
+                Mulai Petualangan Baru
+              </button>
+              <button id="btn-continue" type="button" class="secondary">
+                Lanjutkan
+              </button>
+              <button id="btn-howto" type="button" class="secondary">
+                Petunjuk
+              </button>
+            </div>
+            <p class="menu-note">
+              Kontrol: A/D atau ←/→ bergerak · W/↑/Spasi lompat · E interaksi ·
+              Esc jeda. Di HP/tablet gunakan joystick & tombol di layar.
+            </p>
+          </div>
+        </div>
+
+        <div id="screen-map" class="overlay hidden">
+          <div class="map-card">
+            <h2>Peta Petualangan</h2>
+            <p class="menu-sub">
+              Pilih zona budaya yang tersedia. Setiap zona punya jumlah bintang
+              sesuai nomor zonanya dan batas waktu.
+            </p>
+            <div id="map-grid" class="map-grid"></div>
+            <div class="map-footer">
+              <button id="btn-map-close" type="button" class="secondary">
+                Kembali ke Menu
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="screen-prolog" class="overlay hidden">
+          <div class="menu-card">
+            <h2>Prolog</h2>
+            <p class="menu-sub">
+              Di sebuah perpustakaan tua, kamu menemukan buku kuno berisi kisah
+              dan warisan budaya Demak. Buku itu memilihmu sebagai petualang
+              muda untuk mengumpulkan 28 bintang warisan budaya yang tersebar di
+              tujuh zona. Setiap zona memiliki jumlah bintang sesuai nomornya.
+              Temui penjaga budaya setempat terlebih dahulu — setelah berbicara,
+              papan pijakan dan bintang akan muncul. Kumpulkan semua bintang
+              sebelum waktu habis, lalu jawab kuis untuk meraih gelar Penjaga
+              Warisan Budaya Demak.
+            </p>
+            <button id="btn-prolog-next" type="button">Mulai Menjelajah</button>
+          </div>
+        </div>
+
+        <div id="screen-quiz" class="overlay hidden">
+          <div class="quiz-card">
+            <p id="quiz-progress" class="quiz-progress"></p>
+            <h2 id="quiz-question"></h2>
+            <div id="quiz-options" class="quiz-options"></div>
+            <p id="quiz-feedback" class="quiz-feedback"></p>
+            <button id="btn-quiz-next" type="button" class="hidden">
+              Lanjut
+            </button>
+          </div>
+        </div>
+
+        <div id="screen-encyclopedia" class="overlay hidden">
+          <div class="map-card">
+            <h2>Ensiklopedia Budaya Demak</h2>
+            <div id="encyclopedia-content" class="encyclopedia-content"></div>
+            <button id="btn-encyclopedia-close" type="button" class="secondary">
+              Tutup
+            </button>
+          </div>
+        </div>
+
+        <div id="screen-pause" class="overlay hidden">
+          <div class="menu-card">
+            <h2>Permainan Dijeda</h2>
+            <div class="menu-buttons">
+              <button id="btn-resume" type="button">Lanjutkan</button>
+              <button id="btn-pause-map" type="button" class="secondary">
+                Peta Petualangan
+              </button>
+              <button
+                id="btn-pause-encyclopedia"
+                type="button"
+                class="secondary"
+              >
+                Ensiklopedia
+              </button>
+              <button id="btn-pause-menu" type="button" class="secondary">
+                Kembali ke Menu Utama
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="screen-victory" class="overlay hidden">
+          <div class="menu-card">
+            <h2>Selamat! 🎉</h2>
+            <p id="victory-text" class="menu-sub"></p>
+            <div id="victory-stats" class="victory-stats"></div>
+            <button id="btn-victory-menu" type="button">Kembali ke Menu</button>
+          </div>
+        </div>
+
+        <div id="reward-layer" class="reward-layer hidden">
+          <canvas id="reward-canvas"></canvas>
+          <div class="reward-medal">
+            <div class="medal-ring"></div>
+            <div class="medal-star">★</div>
+          </div>
+          <div class="reward-text">
+            <p class="reward-kicker">GELAR DIPEROLEH</p>
+            <h2>Penjaga Warisan Budaya Demak</h2>
+            <p class="reward-sub" id="reward-sub"></p>
+            <button id="btn-reward-close" type="button">Lanjutkan</button>
+          </div>
+        </div>
+
+        <div id="touch-controls" class="touch-controls hidden">
+          <div class="joystick-zone">
+            <div id="joystick-base" class="joystick-base">
+              <div id="joystick-knob" class="joystick-knob"></div>
+            </div>
+          </div>
+          <div class="action-buttons">
+            <button
+              id="btn-jump"
+              data-action="jump"
+              type="button"
+              aria-label="Lompat"
+            >
+              ⤒
+            </button>
+            <button
+              id="btn-interact"
+              data-action="interact"
+              type="button"
+              aria-label="Interaksi"
+            >
+              E
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="help">
+        <p>
+          <b>Kontrol Desktop:</b> A/D atau ←/→ bergerak · W/↑/Spasi lompat · E
+          interaksi · Esc jeda.
+        </p>
+        <p>
+          <b>Kontrol HP/Tablet:</b> Joystick kiri untuk bergerak, tombol ⤒ untuk
+          lompat, tombol E untuk interaksi.
+        </p>
+        <p class="small">
+          Versi 3D (Three.js) — sebelum bicara penjaga tidak ada papan/platform
+          apa pun yang tampil; semua papan dan bintang baru muncul setelah
+          dialog.
+        </p>
+      </section>
+    </main>
+
+    <script src="src/zones.js?v=3d9"></script>
+    <script type="module" src="src/game.js?v=3d9"></script>
+  </body>
+</html>
